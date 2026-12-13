@@ -136,6 +136,7 @@ const KEYS = [
   'vibes',
   'receipts',
   'library',
+  'slideshows',
   'serviceRequests',
   'kra',
   'riskMgmt',
@@ -223,6 +224,8 @@ function attachKey(k) {
         window.receipts = val;
       } else if (k === 'library') {
         window.library = val;
+      } else if (k === 'slideshows') {
+        window.slideshows = val;
       } else if (k === 'serviceRequests') {
         window.serviceRequests = val;
       } else if (k === 'kra') {
@@ -5947,11 +5950,14 @@ textarea.inp {
               "
             >
               <i class="ti ti-books nav-gic"></i><span class="nav-gname">Library &amp; Help</span
-              ><span class="nav-gcount">4</span><i class="ti ti-chevron-down nav-chev"></i>
+              ><span class="nav-gcount">5</span><i class="ti ti-chevron-down nav-chev"></i>
             </div>
             <div class="nav-items">
               <div class="nav-item" onclick="go('library', this)">
                 <i class="ti ti-folders"></i><span>Library</span>
+              </div>
+              <div class="nav-item" onclick="go('slideshows', this)">
+                <i class="ti ti-presentation"></i><span>Slideshows</span>
               </div>
               <div class="nav-item" onclick="go('ai', this)"><i class="ti ti-sparkles"></i><span>Vault AI</span></div>
               <div class="nav-item" onclick="go('help', this)">
@@ -6968,7 +6974,7 @@ textarea.inp {
                     font-size: 11px;
                     font-weight: 600;
                     color: var(--text2);
-                    text-transform: uppercase;
+                    text-transform:none;
                     letter-spacing: 0.05em;
                     margin-bottom: 8px;
                   "
@@ -7072,7 +7078,7 @@ textarea.inp {
           <div class="panel" id="panel-help">
             <div class="help-hero">
               <div>
-                <div class="help-kicker">THE VAULT GUIDE</div>
+                <div class="help-kicker">The Vault guide</div>
                 <h2>Help & Rules</h2>
                 <p>Point-system rules, chapter workflows, and helpful resources in one place.</p>
               </div>
@@ -7130,7 +7136,7 @@ textarea.inp {
 
           <div class="panel" id="panel-opportunities">
             <div class="dash-panel" style="margin-bottom: 16px">
-              <div style="font-size: 15px; font-weight: 700; margin-bottom: 6px">
+              <div style="font-size: 15px; font-weight: 600; margin-bottom: 6px">
                 <i class="ti ti-heart-handshake"></i> Got a job for the chapter?
               </div>
               <div style="font-size: 13px; color: var(--text2); line-height: 1.5; margin-bottom: 12px">
@@ -7173,7 +7179,7 @@ textarea.inp {
           <div class="panel" id="panel-internships">
             <div id="int-banner"></div>
             <div class="dash-panel" style="margin-bottom: 16px">
-              <div style="font-size: 14px; font-weight: 700; margin-bottom: 4px">
+              <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px">
                 <i class="ti ti-search"></i> Weekly internship search
               </div>
               <div style="font-size: 12px; color: var(--text2); margin-bottom: 10px" id="int-last"></div>
@@ -7250,6 +7256,13 @@ textarea.inp {
               </select>
             </div>
             <div id="lib-list"></div>
+          </div>
+
+          <div class="panel" id="panel-slideshows">
+            <div class="sb">
+              <input class="inp" style="flex: 1" type="text" id="ss-search" placeholder="Search slideshows..." aria-label="Search slideshows" oninput="renderSlideshows()" />
+            </div>
+            <div id="ss-list"></div>
           </div>
 
           <div class="panel" id="panel-ai">
@@ -7480,6 +7493,7 @@ window.quickLinks = load('quickLinks', []);
 window.vibes = load('vibes', []);
 window.receipts = load('receipts', []);
 window.library = load('library', []);
+window.slideshows = load('slideshows', []);
 window.serviceRequests = load('serviceRequests', []);
 window.kra = load('kra', {
   metrics: [
@@ -7636,7 +7650,7 @@ var ROLE_PERMISSIONS_DEFAULT = {
   Secretary: ['members', 'attendance', 'announce', 'meetings', 'messages'],
   'Recruitment Chair': ['recruit'],
   'Risk Manager': ['riskmgmt', 'house'],
-  Historian: ['library', 'announce'],
+  Historian: ['library', 'slideshows', 'announce'],
   'Social Chair': ['events', 'concessions', 'volunteers', 'sober', 'tkeweek']
 };
 var KNOWN_ROLES = Object.keys(ROLE_PERMISSIONS_DEFAULT);
@@ -7789,6 +7803,7 @@ var userRole = 'visitor',
   signedIn = false,
   myUid = null;
 var PRIVATE_KEYS = [
+  'slideshows',
   'members',
   'dues',
   'transactions',
@@ -8428,7 +8443,7 @@ function renderDiagnostics() {
       })
       .join('') +
     (window._vaultErrors.length
-      ? '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:5px">Recent errors this session</div>' +
+      ? '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><div style="font-size:11px;font-weight:600;color:var(--red);margin-bottom:5px">Recent errors this session</div>' +
         window._vaultErrors
           .slice(0, 5)
           .map(function (e) {
@@ -8965,6 +8980,7 @@ var pageTitles = {
   auditlog: 'Audit Log',
   blast: 'Message Blast',
   library: 'Library',
+  slideshows: 'Slideshows',
   internships: 'Internships',
   opportunities: 'Alumni Opportunities',
   meetings: 'Meetings',
@@ -8989,6 +9005,7 @@ var addLabels = {
   service: 'Log Hours',
   points: 'Award Points',
   library: 'Add Document',
+  slideshows: 'Add slideshow',
   kra: 'Update Scorecard',
   riskmgmt: 'Add Training',
   internships: 'Add Internship',
@@ -9098,6 +9115,7 @@ function updateAddBtn() {
     auditlog: false,
     blast: false,
     library: canEdit(),
+    slideshows: canEdit(),
     internships: canOfficer(),
     opportunities: canOfficer()
   };
@@ -9122,6 +9140,7 @@ function handleAdd() {
     service: addServiceModal,
     points: awardPointsModal,
     library: addLibraryModal,
+    slideshows: addSlideshowModal,
     kra: editKraModal,
     riskmgmt: addTrainingModal,
     internships: addInternshipModal,
@@ -9171,6 +9190,7 @@ function renderAll() {
   else if (curTab === 'auditlog') renderAuditLog();
   else if (curTab === 'blast') renderBlastPreview();
   else if (curTab === 'library') renderLibrary();
+  else if (curTab === 'slideshows') renderSlideshows();
   else if (curTab === 'internships') renderInternships();
   else if (curTab === 'opportunities') renderOpportunities();
   else if (curTab === 'meetings') renderMeetings();
@@ -10459,7 +10479,7 @@ function renderVibe() {
       }, 0)
     : 0;
   el.innerHTML =
-    '<div style="font-size:13px;font-weight:700;color:var(--navy)"><i class="ti ti-mood-smile" style="color:var(--purple)"></i> Chapter vibe check</div><div style="font-size:11.5px;color:var(--text2);margin-top:3px">' +
+    '<div style="font-size:13px;font-weight:600;color:var(--navy)"><i class="ti ti-mood-smile" style="color:var(--purple)"></i> Chapter vibe check</div><div style="font-size:11.5px;color:var(--text2);margin-top:3px">' +
     (total
       ? total +
         ' check-in' +
@@ -10578,7 +10598,7 @@ function renderPulse() {
       )
     : null;
   el.innerHTML =
-    '<div class="pulse-top"><div><div style="font-size:13px;font-weight:700;color:var(--navy)"><i class="ti ti-activity-heartbeat" style="color:var(--purple)"></i> Chapter pulse</div><div style="font-size:11.5px;color:var(--text2)">' +
+    '<div class="pulse-top"><div><div style="font-size:13px;font-weight:600;color:var(--navy)"><i class="ti ti-activity-heartbeat" style="color:var(--purple)"></i> Chapter pulse</div><div style="font-size:11.5px;color:var(--text2)">' +
     (health === null
       ? 'Add dues, attendance, study hours, or fines data to calculate chapter health.'
       : 'Overall chapter health based on available operational metrics.') +
@@ -10766,13 +10786,11 @@ setInterval(function () {
 
 // DASHBOARD
 var DASH_TAGLINES = [
-  "Let's make today legendary 🚀",
-  "The chapter's looking sharp today ✨",
-  'Big brotherhood energy today 🤝',
-  'Ready to run the day? 💪',
-  'Keep that streak alive 🔥',
-  "Let's get after it, brothers 🎯",
-  'Onward and upward 📈'
+  'Where the chapter stands today',
+  'Your chapter at a glance',
+  'What needs attention this week',
+  'The day so far',
+  'Chapter status'
 ];
 var _dashTagline = DASH_TAGLINES[Math.floor(Math.random() * DASH_TAGLINES.length)];
 function animateCount(el, target, opts) {
@@ -13454,9 +13472,9 @@ function renderFinOverview() {
     options: { cutout: '72%', animation: false, plugins: { legend: { display: false } } }
   });
   document.getElementById('fin-dues-ov-center').innerHTML =
-    '<div style="font-size:18px;font-weight:700;color:var(--text)">' +
+    '<div style="font-size:18px;font-weight:600;color:var(--text)">' +
     totalDuesRec +
-    '</div><div style="font-size:9px;color:var(--text3);text-transform:uppercase">Total</div>';
+    '</div><div style="font-size:9px;color:var(--text3);text-transform:none">Total</div>';
   document.getElementById('fin-dues-ov-legend').innerHTML =
     '<div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0;color:var(--text2)"><span style="width:8px;height:8px;border-radius:50%;background:#1e6b45;flex-shrink:0"></span>Paid<span style="margin-left:auto;font-weight:600;color:var(--text)">' +
     paidCount +
@@ -16145,7 +16163,7 @@ function renderLastMeeting(allEv) {
             return '<div style="font-size:12.5px;padding:3px 0">' + esc(m.name) + '</div>';
           })
           .join('')
-      : '<div class="empty" style="padding:6px 0">Everyone was present 🎉</div>') +
+      : '<div class="empty" style="padding:6px 0">Everyone was present</div>') +
     '</div>' +
     '</div>';
 }
@@ -17878,9 +17896,9 @@ function totalPoints(mid) {
 }
 // POINTS TIERS / BADGES
 var POINTS_TIERS = [
-  { min: 150, name: 'Gold', icon: '🥇', color: '#c9a227' },
-  { min: 75, name: 'Silver', icon: '🥈', color: '#93989f' },
-  { min: 25, name: 'Bronze', icon: '🥉', color: '#a5652f' }
+  { min: 150, name: 'Gold', icon: '', color: '#c9a227' },
+  { min: 75, name: 'Silver', icon: '', color: '#93989f' },
+  { min: 25, name: 'Bronze', icon: '', color: '#a5652f' }
 ];
 function pointsTierBadge(total) {
   var tier = POINTS_TIERS.find(function (t) {
@@ -17947,13 +17965,13 @@ function renderPoints() {
   body.innerHTML = sorted
     .map(function (m, i) {
       var cv = avColor(m.id || 0);
-      var medal = i === 0 ? '👑' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1;
+      var medal = i + 1;
       return (
         '<tr' +
         (i < 3
           ? ' style="background:rgba(195,162,76,0.16);border-left:3px solid var(--gold-d)"'
           : '') +
-        '><td style="font-weight:700">' +
+        '><td style="font-weight:600">' +
         medal +
         '</td><td><div class="rn"><div class="av" style="background:' +
         cv[0] +
@@ -18292,9 +18310,9 @@ function renderDashKraSummary(list) {
   if (!el) return;
   var overall = kraOverallPct();
   var html =
-    '<div style="text-align:center;padding:2px 0 14px"><div style="font-size:26px;font-weight:700;color:var(--n-yellow)">' +
+    '<div style="text-align:center;padding:2px 0 14px"><div style="font-size:26px;font-weight:600;color:var(--n-yellow)">' +
     overall +
-    '%</div><div style="font-size:10px;color:var(--n-text3);text-transform:uppercase;letter-spacing:.05em">Overall score</div></div>';
+    '%</div><div style="font-size:10px;color:var(--n-text3);text-transform:none;letter-spacing:.05em">Overall score</div></div>';
   html += list.length
     ? list
         .map(function (m) {
@@ -18328,7 +18346,7 @@ function renderKRA() {
     '">' +
     overall +
     '%</div>' +
-    (overall >= 100 ? '<div class="ss">🏆 100% on pace</div>' : '') +
+    (overall >= 100 ? '<div class="ss">100% on pace</div>' : '') +
     '</div>' +
     '<div class="sc"><div class="sl">Metrics on pace</div><div class="sv">' +
     met +
@@ -18752,9 +18770,9 @@ function renderBlastPreview() {
     ? document.getElementById('blast-chapter').checked
     : true;
   var templates = {
-    meeting: '📅 CHAPTER MEETING\n\n',
-    event: '📣 EVENT REMINDER\n\n',
-    dues: '💰 DUES REMINDER\n\n',
+    meeting: 'Chapter meeting\n\n',
+    event: 'Event reminder\n\n',
+    dues: 'Dues reminder\n\n',
     custom: ''
   };
   var out = '';
@@ -19159,7 +19177,7 @@ function renderLibrary() {
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:14px">' +
         esc(d.title) +
         '</strong>' +
-        '<span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;background:' +
+        '<span style="font-size:10px;font-weight:600;text-transform:none;letter-spacing:0.05em;background:' +
         badgeBg +
         ';color:' +
         badgeFg +
@@ -19386,7 +19404,7 @@ function renderServiceRequests() {
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:14px">' +
         esc(r.name) +
         '</strong>' +
-        '<span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;background:' +
+        '<span style="font-size:10px;font-weight:600;text-transform:none;letter-spacing:0.05em;background:' +
         st +
         ';color:' +
         sf +
@@ -20111,6 +20129,9 @@ function renderGlobalSearch() {
   announcements.forEach(function (a) {
     add('Announcements', 'ti-speakerphone', a.title, (a.body || '').slice(0, 100), 'announce');
   });
+  window.slideshows.forEach(function (d) {
+    add('Slideshows', 'ti-presentation', d.title, d.desc || 'Slideshow', 'slideshows');
+  });
   library.forEach(function (d) {
     add('Library', 'ti-folder', d.title, (d.cat || 'Document') + ' · ' + (d.desc || ''), 'library');
   });
@@ -20761,6 +20782,7 @@ var BACKUP_KEYS = [
   'goals',
   'receipts',
   'library',
+  'slideshows',
   'serviceRequests',
   'kra',
   'riskMgmt',
@@ -21107,7 +21129,7 @@ function renderSetupCard() {
   }
   var pct = Math.round((done / steps.length) * 100);
   old.innerHTML =
-    '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><div style="font-weight:700;font-size:15px">Get set up</div><div style="font-size:12px;color:var(--text3)">' +
+    '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><div style="font-weight:600;font-size:15px">Get set up</div><div style="font-size:12px;color:var(--text3)">' +
     done +
     ' of ' +
     steps.length +
@@ -21890,6 +21912,169 @@ function dismissSetup() {
         : 'Built-in mode: basic chapter ideas and simple math only. To chat with a real AI about anything, add an AI address in Settings (see AI-SETUP.md).';
   };
 })();
+/**
+ * Slideshows
+ *
+ * Chapter slideshows added by link (Google Slides, Canva, PowerPoint Online or a PDF) and shown inside the site.
+ */
+
+var ssOpen = null;
+
+// Google "published" and Canva view links need their embed form; everything else goes through embedSrc.
+function slideshowSrc(u) {
+  var s = embedSrc(u);
+  try {
+    var x = new URL(s);
+    var pub = /^(\/presentation\/d\/e\/[^/]+)\/pub$/.exec(x.pathname);
+    if (x.hostname === 'docs.google.com' && pub) {
+      return 'https://docs.google.com' + pub[1] + '/embed?start=false&loop=false&delayms=5000';
+    }
+    if (/(^|\.)canva\.com$/.test(x.hostname) && /\/view$/.test(x.pathname)) {
+      x.searchParams.set('embed', '');
+      return x.toString();
+    }
+  } catch (e) {
+    /* not a URL: embedSrc already returned '' */
+  }
+  return s;
+}
+
+function ssFind(id) {
+  return window.slideshows.find(function (s) {
+    return String(s.id) === String(id);
+  });
+}
+
+function renderSlideshows() {
+  var el = document.getElementById('ss-list');
+  var bar = document.querySelector('#panel-slideshows .sb');
+  var open = ssOpen && ssFind(ssOpen);
+  bar.style.display = open ? 'none' : '';
+  if (open) {
+    var src = slideshowSrc(open.link);
+    el.innerHTML =
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
+      '<button class="btn btn-sm" onclick="closeSlideshow()"><i class="ti ti-arrow-left"></i> All slideshows</button>' +
+      '<strong style="flex:1;min-width:0">' +
+      esc(open.title) +
+      '</strong>' +
+      (src
+        ? '<button class="btn btn-sm" onclick="fullscreenSlideshow()"><i class="ti ti-arrows-maximize"></i> Full screen</button>'
+        : '') +
+      '<a class="btn btn-sm" href="' +
+      esc(safeUrl(open.link)) +
+      '" target="_blank" rel="noopener noreferrer"><i class="ti ti-external-link"></i> Open in new tab</a></div>' +
+      (src
+        ? '<div class="cp-embed"><iframe id="ss-frame" src="' +
+          esc(src) +
+          '" title="' +
+          esc(open.title) +
+          '" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allowfullscreen></iframe></div>' +
+          '<div class="cz-note" style="margin-top:8px">Not loading? The slideshow must be shared as “Anyone with the link can view” (or published to the web).</div>'
+        : '<div class="empty">This link cannot be shown here. Use “Open in new tab”.</div>');
+    return;
+  }
+  var q = (gv('ss-search') || '').toLowerCase();
+  var list = window.slideshows
+    .slice()
+    .sort(function (a, b) {
+      return (b.added || '').localeCompare(a.added || '');
+    })
+    .filter(function (s) {
+      return !q || (s.title + ' ' + (s.desc || '')).toLowerCase().indexOf(q) >= 0;
+    });
+  el.innerHTML = list.length
+    ? list
+        .map(function (s) {
+          var id = String(s.id).replace(/[^\w-]/g, '');
+          return (
+            '<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:14px 16px;background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl)">' +
+            '<i class="ti ti-presentation" style="font-size:22px;color:var(--text2)"></i>' +
+            '<div style="flex:1;min-width:0"><strong style="font-size:14px">' +
+            esc(s.title) +
+            '</strong>' +
+            (s.desc
+              ? '<div style="font-size:12px;color:var(--text2);margin-top:2px">' +
+                esc(s.desc) +
+                '</div>'
+              : '') +
+            '<div style="font-size:11px;color:var(--text3);margin-top:2px">Added ' +
+            esc(s.added || '') +
+            '</div></div>' +
+            '<button class="btn btn-sm btn-primary" onclick="viewSlideshow(\'' +
+            id +
+            '\')"><i class="ti ti-player-play"></i> View</button>' +
+            (canEdit()
+              ? '<button class="btn btn-sm" onclick="deleteSlideshow(\'' +
+                id +
+                '\')" aria-label="Delete slideshow"><i class="ti ti-trash"></i></button>'
+              : '') +
+            '</div>'
+          );
+        })
+        .join('')
+    : '<div class="empty">' +
+      (q
+        ? 'No slideshows match your search'
+        : 'No slideshows yet' +
+          (canEdit()
+            ? '. Click “Add slideshow”, then paste a Google Slides, Canva or PowerPoint link.'
+            : '. Check back soon.')) +
+      '</div>';
+}
+
+function viewSlideshow(id) {
+  ssOpen = id;
+  renderSlideshows();
+}
+function closeSlideshow() {
+  ssOpen = null;
+  renderSlideshows();
+}
+function fullscreenSlideshow() {
+  var f = document.getElementById('ss-frame');
+  if (f && f.requestFullscreen) f.requestFullscreen();
+}
+
+function addSlideshowModal() {
+  openModal(
+    'Add slideshow',
+    '<div class="fr"><label class="fl">Title</label><input class="inp" id="ss-title" placeholder="Fall rush presentation"></div>' +
+      '<div class="fr"><label class="fl">Link</label><input class="inp" id="ss-link" placeholder="https://docs.google.com/presentation/..."></div>' +
+      '<div class="fr"><label class="fl">Description (optional)</label><input class="inp" id="ss-desc" placeholder="Shown at the Oct 12 chapter meeting"></div>' +
+      '<div style="font-size:12px;color:var(--text3);margin:6px 0 4px">Works with Google Slides, Canva and PowerPoint for the web. Share it as “Anyone with the link can view” first. Slides are not stored here, only the link.</div>' +
+      '<div class="fa"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveSlideshow()">Add slideshow</button></div>'
+  );
+}
+function saveSlideshow() {
+  if (!canEdit()) return;
+  var title = gv('ss-title').trim().slice(0, 100);
+  var link = normUrl(gv('ss-link'));
+  if (!title) return showToast('Enter a title', 'error');
+  if (!link) return showToast('Paste a valid web address', 'error');
+  window.slideshows.push({
+    id: nid(),
+    title: title,
+    link: link,
+    desc: gv('ss-desc').trim().slice(0, 200),
+    added: todayStr()
+  });
+  save('slideshows', window.slideshows);
+  logAudit('Slideshow added', title);
+  closeModal();
+  renderSlideshows();
+  showToast('Slideshow added');
+}
+function deleteSlideshow(id) {
+  var s = ssFind(id);
+  if (!s || !canEdit() || !confirm('Remove “' + s.title + '” from the slideshows?')) return;
+  window.slideshows = window.slideshows.filter(function (x) {
+    return x !== s;
+  });
+  save('slideshows', window.slideshows);
+  logAudit('Slideshow removed', s.title);
+  renderSlideshows();
+}
 </script>
 <script>
 /**
@@ -23556,6 +23741,86 @@ body.dark .cp-prose a {
   font-weight: 600;
   padding: 8px 2px;
   color: var(--text2);
+}
+
+/* ===== Second pass: weights, table headers, named transitions, flat hero surfaces ===== */
+/* Two working weights: 500 for text, 600 for emphasis. Nothing heavier. */
+strong,
+b,
+h1,
+h2,
+h3,
+.sv,
+.pg-title,
+.deadline-date,
+.dn-rank,
+.dn-person-pts,
+.sx-card-lbl,
+.sx-card-val,
+.sx-metric-val,
+.sx-chip,
+.sx-ring-val,
+.sx-hero-kicker,
+.help-kicker,
+.help-section-title,
+.dn-title,
+.dn-stat-val,
+.dn-donut-center .v,
+.countdown-name,
+.countdown-timer,
+.pulse-score,
+.ai-chat-head,
+.ai-head-actions,
+.ai-diag-head,
+td {
+  font-weight: 600;
+}
+td {
+  font-weight: 500;
+}
+
+/* Table headers and month tags in plain sentence case */
+th,
+.ev-month,
+.dn-ev-date .m,
+.help-kicker {
+  text-transform: none;
+  letter-spacing: 0;
+}
+th {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.help-kicker,
+.countdown-timer {
+  letter-spacing: 0;
+}
+
+/* Name what animates instead of "all" */
+.btn,
+.dn-qa-btn {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    opacity 0.15s,
+    transform 0.1s;
+}
+
+/* Hero cards: one flat brand color, no gradient or glow */
+.help-hero,
+.sx-hero {
+  background: var(--navy);
+  box-shadow: none;
+}
+
+.sx-meter i {
+  background: var(--navy);
+  box-shadow: none;
+}
+.sx-chart-head h3,
+.sx-hero h2 {
+  font-weight: 600;
 }
 </style>
 <script>
@@ -25276,6 +25541,8 @@ function embedSrc(u) {
     return '';
   }
 }
+
+window.embedSrc = embedSrc; // the Slideshows tab uses the same safe embed rules
 
 // ---- chapter look & feel (color, badge text, logo) ----
 var BRAND_COLORS = [
